@@ -1,0 +1,92 @@
+/* Institutional: --brand-primary -> --purple-500, identical in light/dark themes.
+   Source: junta-ai/frontend-v2/src/styles/foundations/colors.css + themes/dark.css. */
+.investor {
+  --purple-500: #7140fa;
+  --brand-primary: var(--purple-500);
+}
+
+/* Solid glyph paint avoids the fragmented background-clip:text rasterization
+   path at Reveal's fractional scale. Heading metrics and animations are intact. */
+.investor h1 .accent,
+.investor h2 .accent {
+  color: var(--brand-primary);
+}
+
+.investor-architecture {
+  width: 100%;
+  margin: 10px 0 0;
+}
+.investor-architecture svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 0 10px rgba(124, 77, 255, 0.08));
+}
+.investor-architecture .architecture-vertical {
+  display: none;
+}
+.investor .architecture-layers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 8px;
+}
+.investor .architecture-layers span {
+  color: var(--muted);
+  font-size: 0.48em;
+  line-height: 1.5;
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  border-radius: 999px;
+  padding: 0.45em 1em;
+  background: rgba(20, 23, 34, 0.7);
+}
+.investor .architecture-message {
+  text-align: center;
+  font-size: 0.72em;
+  color: var(--text);
+  margin-top: 18px;
+}
+.investor .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.reading.investor .architecture-layers span {
+  font-size: 16px;
+  border-radius: 14px;
+}
+@media (max-width: 1100px) {
+  :is(.reading, .compact) .investor-architecture .architecture-wide {
+    display: none;
+  }
+  :is(.reading, .compact) .investor-architecture .architecture-vertical {
+    display: block;
+    max-width: 420px;
+    margin-inline: auto;
+  }
+}
+
+.compact.investor .architecture-layers span {
+  font-size: 16px;
+  border-radius: 14px;
+}
+.architecture-flow-key {
+  display: grid;
+  gap: 8px;
+  margin: 20px auto;
+  max-width: 760px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.architecture-flow-key > div { padding: 12px; border-left: 3px solid var(--teal); background: var(--panel); }
+.architecture-flow-key dt { font-weight: 700; color: var(--text); }
+.architecture-flow-key dd { margin: 4px 0 0; color: var(--muted); }
+.investor:not(.reading):not(.compact) .architecture-flow-key { display: none; }
+@media (min-width: 1101px) { .architecture-flow-key { display: none; } }

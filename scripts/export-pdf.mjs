@@ -1,18 +1,19 @@
 import { chromium } from 'playwright';
 import { PDFDocument } from 'pdf-lib';
 import sharp from 'sharp';
-import { createServer } from 'node:http';
+import { startServer } from './browser-support.mjs';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { createCanvas } from '@napi-rs/canvas';
 
-const out = new URL('../artifacts/', import.meta.url);
+const investor = process.argv.includes('--investor');
+const count = investor ? 15 : 7;
+const review = process.argv.includes('--review');
+const out = new URL(process.env.DECK_PDF_DIR ? `${process.env.DECK_PDF_DIR.replace(/\/$/, '')}/${investor ? 'investor' : 'academic'}/` : review ? `../artifacts/refinement-pdf/${investor ? 'investor' : 'academic'}/` : investor ? '../artifacts/investor/' : '../artifacts/', import.meta.url);
 await mkdir(out, { recursive: true });
-const html = await readFile(new URL('../index.html', import.meta.url));
-const server = createServer((req, res) => { res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.end(html); });
-await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+const { server, url: baseUrl } = await startServer();
 let browser;
 try {
   browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--enable-unsafe-swiftshader'] });
@@ -40,18 +41,19 @@ try {
     const raf = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = cb => raf(t => { if (!window.__freezeExport) cb(t); });
   });
-  const url = `http://127.0.0.1:${server.address().port}/`;
+  const url = `${baseUrl}${investor ? '/investor/' : '/'}?mode=presentation`;
+  await page.addInitScript(()=>document.addEventListener('DOMContentLoaded',()=>document.body.classList.add('exporting')));
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => window.Reveal?.isReady());
   await page.evaluate(async () => {
     await document.fonts.ready;
     if (!document.fonts.check('800 34px "Noto Sans"')) throw Error('Noto Sans unavailable');
   });
-  assert.equal(await page.locator('.slides > section').count(), 7);
+  assert.equal(await page.locator('.slides > section').count(), count);
   // Verify the actual native mode before choosing screen capture.
   const native = await context.newPage();
-  await native.goto(`${url}?print-pdf`, { waitUntil: 'networkidle' });
-  await native.waitForSelector('.pdf-page');
+  await native.goto(`${url}&print-pdf`, { waitUntil: 'networkidle' });
+  await native.waitForSelector('.pdf-page', {state:'attached'});
   const nativeInfo = await native.evaluate(() => ({ pages: document.querySelectorAll('.pdf-page').length,
     separateFragments: Reveal.getConfig().pdfSeparateFragments,
     canvasOutsideSlides: !document.querySelector('.slides').contains(document.querySelector('#bg')) }));
@@ -67,9 +69,9 @@ try {
   const pdf = await PDFDocument.create();
   const checks = [];
   const thumbs = [];
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < count; i++) {
     // Reload gives each slide its own live WebGL renderer and initial target.
-    await page.goto(`${url}?export-slide=${i}#/${i}`, { waitUntil: 'networkidle' });
+    await page.goto(`${url}&export-slide=${i}#/${i}`, { waitUntil: 'networkidle' });
     await page.waitForFunction(() => window.Reveal?.isReady());
     await page.evaluate(async i => {
       await document.fonts.ready;
@@ -83,7 +85,7 @@ try {
     await page.waitForTimeout(100);
     const bounds = await page.evaluate(() => {
       const s = Reveal.getCurrentSlide();
-      const elements = [...s.querySelectorAll('h1,h2,h3,p,.card,.architecture-diagram svg,.qr,.live,.eyebrow,.formula,.tag,.brand,.motto')];
+      const elements = [...s.querySelectorAll('h1,h2,h3,p,.card,.person,.person-link,.avatar-pending,.investor-architecture svg,.architecture-diagram svg,.qr,.live,.eyebrow,.formula,.tag,.brand,.motto')];
       return elements.filter(e => !e.closest('.notes')).map(e => {
         const r = e.getBoundingClientRect();
         return { element: e.className?.baseVal ?? e.className, x:r.x,y:r.y,right:r.right,bottom:r.bottom };
@@ -92,6 +94,12 @@ try {
     assert(bounds.every(r => r.x >= -1 && r.y >= -1 && r.right <= 1281 && r.bottom <= 721), `Slide ${i+1} overflow`);
     const hidden = await page.locator('.present .fragment:not(.visible)').count();
     assert.equal(hidden, 0);
+    if (investor && i === 13) {
+      assert.equal(await page.locator('.present .person').count(), 7);
+      assert.equal(await page.locator('.present .person-link').count(), 7);
+      assert.equal(await page.locator('.present [data-person="livia"] h3').textContent(), 'Livia Ribas');
+      assert.equal(await page.locator('.present [data-person="livia"] a').getAttribute('href'), 'https://www.linkedin.com/in/livia-ribas/');
+    }
     await page.screenshot({ path: fileURLToPath(new URL(`reference-${i+1}.png`, out)) });
     await page.addStyleTag({ content: '.reveal .controls,.reveal .progress,.reveal .slide-number {display:none!important}' });
     const png = await page.screenshot({ path: fileURLToPath(new URL(`slide-${i+1}.png`, out)) });
@@ -115,14 +123,18 @@ try {
   assert.deepEqual(errors, []);
   const bytes = await pdf.save();
   const parsed = await PDFDocument.load(bytes);
-  assert.equal(parsed.getPageCount(), 7);
+  assert.equal(parsed.getPageCount(), count);
   assert(parsed.getPages().every(p => p.getWidth()/p.getHeight() === 16/9));
-  await writeFile(new URL('Junta-ai_Apresentacao_Oficial.pdf', out), bytes);
+  await writeFile(new URL(investor ? 'Junta-ai_Investor_Pitch_Deck.pdf' : 'Junta-ai_Apresentacao_Oficial.pdf', out), bytes);
   // Independently rasterize the saved PDF, then compare every page to its source.
   const rendered = await getDocument({ data: new Uint8Array(bytes), disableFontFace: true }).promise;
-  assert.equal(rendered.numPages, 7);
-  for (let i=1; i<=7; i++) {
+  assert.equal(rendered.numPages, count);
+  for (let i=1; i<=count; i++) {
     const p = await rendered.getPage(i);
+    const links = (await p.getAnnotations()).filter(a => a.subtype === 'Link');
+    assert.deepEqual(links.map(a => a.url), checks[i-1].links.map(a => a.href));
+    assert(links.every(a => a.rect[2] > a.rect[0] && a.rect[3] > a.rect[1]));
+    checks[i-1].pdfLinkAnnotations = links.length;
     const viewport = p.getViewport({ scale: 8/3 });
     const canvas = createCanvas(Math.round(viewport.width), Math.round(viewport.height));
     await p.render({ canvasContext:canvas.getContext('2d'), viewport }).promise;
@@ -136,8 +148,8 @@ try {
     checks[i-1].pdfMeanAbsolutePixelError = delta/a.length;
     assert(delta/a.length < 1, `PDF page ${i} differs from capture`);
   }
-  await sharp({create:{width:1280,height:1440,channels:3,background:'#0b0d12'}}).composite(thumbs).png().toFile(fileURLToPath(new URL('contact-sheet.png', out)));
-  await writeFile(new URL('validation.json', out), JSON.stringify({ nativeInfo, pages:7, pageSize:[960,540], captureSize:[2560,1440], errors, checks }, null, 2));
+  await sharp({create:{width:1280,height:Math.ceil(count/2)*360,channels:3,background:'#0b0d12'}}).composite(thumbs).png().toFile(fileURLToPath(new URL('contact-sheet.png', out)));
+  await writeFile(new URL('validation.json', out), JSON.stringify({ nativeInfo, pages:count, pageSize:[960,540], captureSize:[2560,1440], errors, checks }, null, 2));
   console.log(`PDF e evidências: ${fileURLToPath(out)}`);
 } finally {
   await browser?.close();

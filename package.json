@@ -2,12 +2,20 @@
   "name": "junta-ai-apresentacao",
   "version": "1.0.0",
   "scripts": {
-    "export:pdf": "node scripts/export-pdf.mjs"
+    "export:pdf": "node scripts/export-pdf.mjs",
+    "export:pdf:investor": "node scripts/export-pdf.mjs --investor",
+    "test": "node scripts/validate-decks.mjs",
+    "dev": "node scripts/serve.mjs",
+    "diagram:investor": "node scripts/render-investor-architecture.mjs",
+    "test:refinements": "node scripts/validate-refinements.mjs",
+    "test:post-audit": "node scripts/validate-post-audit.mjs"
   },
   "type": "commonjs",
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@fontsource/noto-sans": "^5.3.0",
     "@napi-rs/canvas": "^1.2.0",
+    "jsqr": "^1.4.0",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
     "playwright": "^1.65.1",
