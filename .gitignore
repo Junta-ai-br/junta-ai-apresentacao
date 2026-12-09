@@ -3,3 +3,5 @@ node_modules/
 artifacts/
 .python/
 .browsers/
+artifacts-baseline/
+debug.log

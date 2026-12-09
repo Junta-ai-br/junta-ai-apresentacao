@@ -1,0 +1,287 @@
+{
+  "services": [
+    {
+      "id": "frontend",
+      "name": "Frontend",
+      "lines": [
+        "React / Vite"
+      ],
+      "wide": {
+        "x": 12,
+        "y": 150,
+        "w": 144,
+        "h": 82
+      },
+      "narrow": {
+        "x": 40,
+        "y": 10,
+        "w": 200,
+        "h": 86
+      }
+    },
+    {
+      "id": "backend",
+      "name": "Backend",
+      "lines": [
+        "Java / Spring Boot",
+        "API REST"
+      ],
+      "wide": {
+        "x": 202,
+        "y": 150,
+        "w": 150,
+        "h": 82
+      },
+      "narrow": {
+        "x": 40,
+        "y": 185,
+        "w": 200,
+        "h": 108
+      }
+    },
+    {
+      "id": "postgres",
+      "name": "PostgreSQL",
+      "lines": [
+        "Estado financeiro",
+        "autoritativo"
+      ],
+      "wide": {
+        "x": 209,
+        "y": 13,
+        "w": 137,
+        "h": 93
+      },
+      "narrow": {
+        "x": 40,
+        "y": 375,
+        "w": 200,
+        "h": 96
+      },
+      "color": "teal"
+    },
+    {
+      "id": "ai",
+      "name": "AI Service",
+      "lines": [
+        "Python / FastAPI",
+        "Pydantic"
+      ],
+      "wide": {
+        "x": 539,
+        "y": 150,
+        "w": 160,
+        "h": 82
+      },
+      "narrow": {
+        "x": 40,
+        "y": 585,
+        "w": 200,
+        "h": 108
+      },
+      "color": "primary"
+    },
+    {
+      "id": "crewai",
+      "name": "CrewAI",
+      "lines": [
+        "Orquestração",
+        "Intenção / interpretação"
+      ],
+      "wide": {
+        "x": 860,
+        "y": 75,
+        "w": 141,
+        "h": 80
+      },
+      "narrow": {
+        "x": 40,
+        "y": 805,
+        "w": 200,
+        "h": 108
+      }
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "lines": [
+        "google-genai"
+      ],
+      "wide": {
+        "x": 1031,
+        "y": 75,
+        "w": 117,
+        "h": 80
+      },
+      "narrow": {
+        "x": 40,
+        "y": 1005,
+        "w": 200,
+        "h": 88
+      }
+    },
+    {
+      "id": "mcp",
+      "name": "MCP Server",
+      "lines": [
+        "Implementação",
+        "experimental",
+        "Integração em validação"
+      ],
+      "wide": {
+        "x": 860,
+        "y": 245,
+        "w": 210,
+        "h": 100
+      },
+      "narrow": {
+        "x": 40,
+        "y": 1205,
+        "w": 200,
+        "h": 108
+      },
+      "color": "teal",
+      "experimental": true
+    }
+  ],
+  "flows": [
+    {
+      "from": "frontend",
+      "to": "backend",
+      "color": "teal",
+      "wide": "M156 180 H202",
+      "narrow": "M126 96 V185"
+    },
+    {
+      "from": "backend",
+      "to": "frontend",
+      "color": "purple",
+      "wide": "M202 214 H156",
+      "narrow": "M154 185 V96"
+    },
+    {
+      "from": "backend",
+      "to": "postgres",
+      "color": "purple",
+      "wide": "M277 150 V106",
+      "narrow": "M126 293 V375"
+    },
+    {
+      "from": "postgres",
+      "to": "backend",
+      "color": "teal",
+      "wide": "M301 106 V150",
+      "narrow": "M154 375 V293"
+    },
+    {
+      "from": "backend",
+      "to": "ai",
+      "color": "teal",
+      "wide": "M352 180 H539",
+      "narrow": "M40 225 H10 V625 H40",
+      "label": [
+        "Mensagem, contexto",
+        "e snapshot"
+      ],
+      "wideLabel": {
+        "x": 447,
+        "y": 145
+      },
+      "narrowLabel": {
+        "x": 30,
+        "y": 480,
+        "rotate": 0,
+        "keyOnly": true
+      }
+    },
+    {
+      "from": "ai",
+      "to": "backend",
+      "color": "purple",
+      "wide": "M539 219 H352",
+      "narrow": "M240 665 H270 V255 H240",
+      "label": [
+        "Resposta ou proposta",
+        "estruturada"
+      ],
+      "wideLabel": {
+        "x": 447,
+        "y": 256
+      },
+      "narrowLabel": {
+        "x": 250,
+        "y": 440,
+        "rotate": 0,
+        "keyOnly": true
+      }
+    },
+    {
+      "from": "ai",
+      "to": "crewai",
+      "color": "teal",
+      "wide": "M699 174 H744 V115 H860",
+      "narrow": "M50 693 V805",
+      "label": [
+        "Rota semântica",
+        "se habilitada"
+      ],
+      "wideLabel": {
+        "x": 785,
+        "y": 80
+      },
+      "narrowLabel": {
+        "x": 140,
+        "y": 743
+      }
+    },
+    {
+      "from": "crewai",
+      "to": "ai",
+      "color": "purple",
+      "wide": "M860 145 H808 V202 H699",
+      "narrow": "M230 805 V693"
+    },
+    {
+      "from": "crewai",
+      "to": "gemini",
+      "color": "teal",
+      "wide": "M1001 110 H1031",
+      "narrow": "M50 913 V1005"
+    },
+    {
+      "from": "ai",
+      "to": "mcp",
+      "color": "teal",
+      "wide": "M619 232 V350 H830 V285 H860",
+      "narrow": "M40 655 H10 V1245 H40",
+      "experimental": true,
+      "label": [
+        "Perfil experimental",
+        "Contratos em proposta"
+      ],
+      "wideLabel": {
+        "x": 739,
+        "y": 320
+      },
+      "narrowLabel": {
+        "x": 30,
+        "y": 1030,
+        "rotate": 0,
+        "keyOnly": true
+      }
+    },
+    {
+      "from": "mcp",
+      "to": "ai",
+      "color": "purple",
+      "wide": "M860 260 H776 V224 H699",
+      "narrow": "M240 1275 H270 V675 H240",
+      "experimental": true
+    }
+  ],
+  "layers": [
+    "Segurança · Spring Security · JWT · autorização e validação · boas práticas OWASP",
+    "Infraestrutura · Railway (adotada/prevista) · Vercel · Docker (build)"
+  ],
+  "description": "O Frontend React/Vite se comunica com o Backend Java/Spring Boot por API REST. O backend autentica, autoriza, valida e controla as operações financeiras e a persistência no PostgreSQL, que mantém o estado financeiro autoritativo. Envia mensagem, contexto e snapshot ao AI Service Python/FastAPI/Pydantic e recebe resposta ou proposta estruturada. Quando habilitada, a rota semântica usa CrewAI para intenção e interpretação com Gemini/google-genai. O MCP Server e seu consumidor estão implementados em perfil experimental, com contratos em proposta e integração em validação, sem autoridade para executar operações financeiras. Linhas tracejadas representam esse perfil experimental. Segurança transversal: Spring Security, JWT, autorização, validação e boas práticas orientadas pelo OWASP, sem certificação ou conformidade integral declarada. Infraestrutura: Railway adotada ou prevista, sem comprovação independente de runtime produtivo; Vercel confirmada publicamente e Docker para build. Configuração não equivale a implantação homologada."
+}

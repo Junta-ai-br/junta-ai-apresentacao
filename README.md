@@ -1,5 +1,26 @@
 # Junta.ai | Apresentação Oficial 💜
 
+## Duas apresentações
+
+- `/`: apresentação acadêmica histórica, com sete slides.
+- `/investor/`: Investor Pitch Deck, com quinze slides e equipe atual.
+
+No Investor Pitch Deck, use **Opções** para alternar entre apresentação e leitura
+vertical, abrir o índice ou entrar em tela cheia. Smartphones e tablets iniciam em
+leitura; a apresentação compacta reorganiza o slide e permite rolagem vertical.
+Teclado, swipe e botões percorrem os fragmentos antes de mudar de slide.
+A apresentação acadêmica mantém integralmente o HTML e a navegação de `237619f`.
+
+Para executar localmente: `npm ci` e `npm run dev`. Abra
+`http://127.0.0.1:4173/investor/` para revisar o pitch. Testes: `npm test`.
+Validação adicional: `npm run test:refinements` e `npm run test:post-audit`.
+No Windows, `npm.cmd` evita dependência da política de execução do PowerShell.
+
+PDFs independentes: `npm run export:pdf` (acadêmico) e
+`npm run export:pdf:investor` (comercial). Veja a
+[implementação e validação](docs/investor-implementation.md) e a
+[relação de fontes e premissas](docs/investor-sources.md).
+
 **Converse. Entenda. Planeje.**
 
 Apresentação interativa do **Junta.ai**, um assistente financeiro conversacional desenvolvido para ajudar pessoas a compreender, organizar e planejar suas finanças de maneira simples, acessível e humanizada.

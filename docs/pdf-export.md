@@ -1,5 +1,15 @@
 # Exportação fiel da apresentação
 
+> Atualização de 08/12/2026: o registro abaixo descreve a implementação original
+> da exportação acadêmica. O HTML acadêmico foi restaurado integralmente a `237619f`,
+> sem estilos ou runtime comerciais. O servidor de exportação é
+> `scripts/browser-support.mjs`. A captura acadêmica continua com sete
+> páginas; `npm run export:pdf:investor` exporta os quinze slides comerciais em
+> diretório independente. Consulte [os detalhes atuais](investor-implementation.md).
+> Para preservar os PDFs anteriores, use `DECK_PDF_DIR=../artifacts/post-audit/pdf`
+> (valor relativo a `scripts/export-pdf.mjs`). O exportador confere também as
+> anotações URI dos PDFs e os sete cards/links da equipe comercial.
+
 Implementação isolada na branch `fix/pdf-export-fidelity`, a partir de `origin/main`
 `adae415`, após `git fetch origin`. A worktree fica em `.worktrees/pdf-export`.
 O `index.html` permanece idêntico ao original. A publicação da branch e a PR
